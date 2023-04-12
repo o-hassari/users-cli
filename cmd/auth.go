@@ -21,7 +21,7 @@ var login = &cli.Command{
 			return fmt.Errorf("error occured while trying to reach server, err=%v", err)
 		}
 		config.UpdateConfig(tokens)
-		fmt.Println(email, password, tokens)
+		//fmt.Println(email, password, tokens)
 		return nil
 	},
 }

@@ -33,7 +33,7 @@ func AuthUser(email, password, server string) (TokensResponse, error) {
 		return tokens, err
 	}
 
-	resp, err := http.Post(url, "application/json", bytes.NewBuffer(buf))
+	resp, err := http.Post(url, "application/json;charset=utf-8", bytes.NewBuffer(buf))
 	if err != nil {
 		return tokens, err
 	}
