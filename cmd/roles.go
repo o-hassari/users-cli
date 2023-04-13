@@ -168,7 +168,7 @@ var roleIdDeleteFlag = &cli.StringFlag{
 }
 
 func init() {
-	// Append flag for subcommands
+	// Append flags to subcommands
 	get.Flags = append(get.Flags, roleIdFlag)
 	create.Flags = append(create.Flags, roleNameFlag, roleDescriptionFlag)
 	update.Flags = append(update.Flags, roleIdUpdateFlag, roleNameUpdateFlag, roleDescriptionUpdateFlag)
@@ -177,6 +177,6 @@ func init() {
 	// Append Subcommands to command
 	roles.Subcommands = append(roles.Subcommands, list, get, create, update, delete)
 
-	// Append command to App command (CLI)
+	// Append command to App command line interface (CLI)
 	rootCmd.Commands = append(rootCmd.Commands, roles)
 }

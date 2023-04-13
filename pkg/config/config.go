@@ -17,7 +17,7 @@ type RemoteServer struct {
 	Port    string `mapstructure:"API_SERVER_PORT"`
 }
 
-// NewRemoteConfig use viper to extract config from env-file and return a viper struct reference
+// NewRemoteConfig use viper to extract config from env-file and return error
 func NewRemoteConfig(env string) error {
 	v := viper.New()
 	v.SetConfigType("dotenv") // REQUIRED if the config file does not have the extension in the name

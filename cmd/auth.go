@@ -21,7 +21,7 @@ var login = &cli.Command{
 			return fmt.Errorf("error occured while trying to reach server, err=%v", err)
 		}
 		config.UpdateConfig(tokens)
-		//fmt.Println(email, password, tokens)
+		fmt.Printf("successfully logged in and tokens were successfully added to the configuration file: %v", config.SecretsConfig.ConfigFileUsed())
 		return nil
 	},
 }
@@ -71,9 +71,69 @@ var refreshTokenFlag = &cli.StringFlag{
 	Destination: &refreshToken,
 }
 
+var logout = &cli.Command{
+	Name:        "logout",
+	Usage:       "Logout user by deleting tokens",
+	Description: "Logout user",
+	Action: func(context *cli.Context) error {
+		if context.String("access_token") != "" || context.String("refresh_token") != "" {
+			secrets := make(map[string]bool)
+			if accessTokenDelete != "" {
+				at, ok := config.SecretsConfig.Get("access_token").(string)
+				if !ok {
+					return fmt.Errorf("error while trying to access value of acces token stored")
+				}
+				if at != accessTokenDelete {
+					return fmt.Errorf("%v passed different from the one stored", accessTokenDeleteFlag.Name)
+				}
+				secrets["access_token"] = true
+			}
+
+			if refreshTokenDelete != "" {
+				rt, ok := config.SecretsConfig.Get("refresh_token").(string)
+				if !ok {
+					return fmt.Errorf("error while trying to access value of refresh token stored")
+				}
+				if rt != refreshTokenDelete {
+					return fmt.Errorf("%v passed different from the one stored", refreshTokenDeleteFlag.Name)
+				}
+
+				secrets["refresh_token"] = true
+			}
+
+			if err := config.DeleteSecrets(secrets); err != nil {
+				return fmt.Errorf("error while trying to logout, err=%v", err)
+			}
+
+			fmt.Printf("successfully logged out and configuration file updated: %v", config.SecretsConfig.ConfigFileUsed())
+			return nil
+
+		}
+		return fmt.Errorf("%v or %v must be given", accessTokenDeleteFlag.Name, refreshTokenDeleteFlag.Name)
+	},
+}
+
+var accessTokenDelete string
+var refreshTokenDelete string
+
+var accessTokenDeleteFlag = &cli.StringFlag{
+	Name:        "access_token",
+	Usage:       "access token to delete.",
+	Destination: &accessTokenDelete,
+}
+
+var refreshTokenDeleteFlag = &cli.StringFlag{
+	Name:        "refresh_token",
+	Usage:       "refresh token to delete.",
+	Destination: &refreshTokenDelete,
+}
+
 func init() {
+	// Append flags to commands
 	login.Flags = append(login.Flags, emailFlag, passwordFlag)
 	refresh.Flags = append(refresh.Flags, refreshTokenFlag)
+	logout.Flags = append(logout.Flags, accessTokenDeleteFlag, refreshTokenDeleteFlag)
 
-	rootCmd.Commands = append(rootCmd.Commands, login, refresh)
+	// Append commands to App command line interface (CLI)
+	rootCmd.Commands = append(rootCmd.Commands, login, refresh, logout)
 }

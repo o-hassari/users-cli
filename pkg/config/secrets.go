@@ -86,3 +86,23 @@ func UpdateConfig(tokens http.TokensResponse) error {
 	}
 	return err
 }
+
+func DeleteSecrets(secrets map[string]bool) error {
+	if secrets["access_token"] == true {
+		SecretsConfig.Set("access_token", "")
+	} else {
+		SecretsConfig.Set("access_token", SecretsConfig.Get("access_token").(string))
+	}
+
+	if secrets["refresh_token"] == true {
+		SecretsConfig.Set("refresh_token", "")
+	} else {
+		SecretsConfig.Set("refresh_token", SecretsConfig.Get("refresh_token").(string))
+	}
+
+	if err := SecretsConfig.WriteConfig(); err != nil {
+		return fmt.Errorf("error while updating configuration file, err=%v", err)
+	}
+
+	return nil
+}
