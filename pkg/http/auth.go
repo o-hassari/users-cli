@@ -10,11 +10,6 @@ import (
 
 var authResource = "/auth"
 
-type TokensResponse struct {
-	AccessToken  string `json:"access_token"`
-	RefreshToken string `json:"refresh_token"`
-}
-
 type UserAuth struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`

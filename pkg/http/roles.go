@@ -44,7 +44,7 @@ func GetRoles(token, server string) ([]Role, error) {
 		if err := json.Unmarshal(body, &msg); err != nil {
 			return roles, err
 		}
-		return roles, fmt.Errorf("code=%v, err=%v", msg["code"], msg["message"])
+		return roles, fmt.Errorf("code=%v, message=%v", msg["code"], msg["message"])
 	}
 
 	if err := json.Unmarshal(body, &roles); err != nil {
@@ -82,7 +82,7 @@ func GetRoleById(token, id, server string) (Role, error) {
 		if err := json.Unmarshal(body, &msg); err != nil {
 			return role, err
 		}
-		return role, fmt.Errorf("code=%v, err=%v", msg["code"], msg["message"])
+		return role, fmt.Errorf("code=%v, message=%v", msg["code"], msg["message"])
 	}
 
 	if err := json.Unmarshal(body, &role); err != nil {
@@ -114,6 +114,7 @@ func CreateRole(name, description, token, server string) (Role, error) {
 
 	req.Header.Add("Authorization", bearer)
 	req.Header.Add("Content-Type", "application/json;charset=utf-8")
+
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
@@ -131,7 +132,7 @@ func CreateRole(name, description, token, server string) (Role, error) {
 		if err := json.Unmarshal(body, &msg); err != nil {
 			return roles, err
 		}
-		return roles, fmt.Errorf("code=%v, err=%v", msg["code"], msg["message"])
+		return roles, fmt.Errorf("code=%v, message=%v", msg["code"], msg["message"])
 	}
 
 	if err := json.Unmarshal(body, &roles); err != nil {
@@ -139,4 +140,88 @@ func CreateRole(name, description, token, server string) (Role, error) {
 	}
 
 	return roles, nil
+}
+
+type RoleUpdate struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
+func UpdateRoleById(token, id, name, description, server string) (Role, error) {
+	var roleUpdated Role
+	var bearer = "Bearer " + token
+	url := "http://" + server + rolesResource + fmt.Sprintf("/%v", id)
+
+	roleUpdate := RoleUpdate{Name: name, Description: description}
+	buf, err := json.Marshal(&roleUpdate)
+	if err != nil {
+		return roleUpdated, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, url, bytes.NewBuffer(buf))
+	if err != nil {
+		return roleUpdated, err
+	}
+
+	req.Header.Add("Authorization", bearer)
+	req.Header.Add("Content-Type", "application/json;charset=utf-8")
+
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		return roleUpdated, err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return roleUpdated, err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		var msg map[string]interface{}
+		if err := json.Unmarshal(body, &msg); err != nil {
+			return roleUpdated, err
+		}
+		return roleUpdated, fmt.Errorf("code=%v, message=%v", msg["code"], msg["message"])
+	}
+
+	if err := json.Unmarshal(body, &roleUpdated); err != nil {
+		return roleUpdated, err
+	}
+
+	return roleUpdated, nil
+}
+
+func DeleteRoleById(token, id, server string) error {
+	var bearer = "Bearer " + token
+	url := "http://" + server + rolesResource + fmt.Sprintf("/%v", id)
+	req, err := http.NewRequest(http.MethodDelete, url, nil)
+	if err != nil {
+		return err
+	}
+
+	req.Header.Add("Authorization", bearer)
+	req.Header.Add("Content-Type", "application/json;charset=utf-8")
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		var msg map[string]interface{}
+		if err := json.Unmarshal(body, &msg); err != nil {
+			return err
+		}
+		return fmt.Errorf("code=%v, message=%v", msg["code"], msg["message"])
+	}
+
+	return nil
 }

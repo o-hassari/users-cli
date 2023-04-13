@@ -38,3 +38,6 @@ vendor
 
 # mpeltonen/sbt-idea plugin
 .idea_modules/
+
+# secrets file
+secrets.json
