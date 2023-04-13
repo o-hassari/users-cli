@@ -7,6 +7,21 @@ import (
 	"users-cli/pkg/http"
 )
 
+var email string
+var password string
+
+var emailFlag = &cli.StringFlag{
+	Name:        "email",
+	Usage:       "email used when account created on server api.",
+	Destination: &email,
+}
+
+var passwordFlag = &cli.StringFlag{
+	Name:        "password",
+	Usage:       "password used when account created on server api.",
+	Destination: &password,
+}
+
 var login = &cli.Command{
 	Name:        "login",
 	Usage:       "Make a post request to api using email and password passed as args and get tokens.",
@@ -26,18 +41,12 @@ var login = &cli.Command{
 	},
 }
 
-var email string
-var password string
+var refreshToken string
 
-var emailFlag = &cli.StringFlag{
-	Name:        "email",
-	Usage:       "email used when account created on server api.",
-	Destination: &email,
-}
-var passwordFlag = &cli.StringFlag{
-	Name:        "password",
-	Usage:       "password used when account created on server api.",
-	Destination: &password,
+var refreshTokenFlag = &cli.StringFlag{
+	Name:        "refresh_token",
+	Usage:       "refresh token received when logged in.",
+	Destination: &refreshToken,
 }
 
 var refresh = &cli.Command{
@@ -63,12 +72,19 @@ var refresh = &cli.Command{
 	},
 }
 
-var refreshToken string
+var accessTokenDelete string
+var refreshTokenDelete string
 
-var refreshTokenFlag = &cli.StringFlag{
+var accessTokenDeleteFlag = &cli.StringFlag{
+	Name:        "access_token",
+	Usage:       "access token to delete.",
+	Destination: &accessTokenDelete,
+}
+
+var refreshTokenDeleteFlag = &cli.StringFlag{
 	Name:        "refresh_token",
-	Usage:       "refresh token received when logged in.",
-	Destination: &refreshToken,
+	Usage:       "refresh token to delete.",
+	Destination: &refreshTokenDelete,
 }
 
 var logout = &cli.Command{
@@ -111,21 +127,6 @@ var logout = &cli.Command{
 		}
 		return fmt.Errorf("%v or %v must be given", accessTokenDeleteFlag.Name, refreshTokenDeleteFlag.Name)
 	},
-}
-
-var accessTokenDelete string
-var refreshTokenDelete string
-
-var accessTokenDeleteFlag = &cli.StringFlag{
-	Name:        "access_token",
-	Usage:       "access token to delete.",
-	Destination: &accessTokenDelete,
-}
-
-var refreshTokenDeleteFlag = &cli.StringFlag{
-	Name:        "refresh_token",
-	Usage:       "refresh token to delete.",
-	Destination: &refreshTokenDelete,
 }
 
 func init() {

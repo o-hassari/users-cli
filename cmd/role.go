@@ -7,6 +7,7 @@ import (
 	"users-cli/pkg/http"
 )
 
+// roles is the main command to manipulate roles resource on API server.
 var roles = &cli.Command{
 	Name: "roles",
 
@@ -16,7 +17,8 @@ var roles = &cli.Command{
 	},
 }
 
-var list = &cli.Command{
+// listRoles is a subcommand of roles. It lists all roles.
+var listRoles = &cli.Command{
 	Name:        "list",
 	Usage:       "Make a get request to api using token and returns an array of roles",
 	Description: "Get all Role.",
@@ -33,7 +35,17 @@ var list = &cli.Command{
 	},
 }
 
-var get = &cli.Command{
+var roleId string
+
+var roleIdFlag = &cli.StringFlag{
+	Name:        "role_id",
+	Usage:       "The id of role to fetch.",
+	Destination: &roleId,
+	Required:    true,
+}
+
+// getRoles is a subcommand of roles. It lists role with roleId from roleIdFlag.
+var getRoles = &cli.Command{
 	Name:        "get",
 	Usage:       "Make a get request to api using token to get a role by id.",
 	Description: "Get role by id.",
@@ -51,16 +63,25 @@ var get = &cli.Command{
 		return nil
 	},
 }
-var roleId string
 
-var roleIdFlag = &cli.StringFlag{
-	Name:        "role_id",
-	Usage:       "The id of role to fetch.",
-	Destination: &roleId,
-	Required:    true,
+var roleName string
+var roleDescription string
+
+var roleNameFlag = &cli.StringFlag{
+	Name:        "name",
+	Usage:       "The name to set in created role.",
+	Destination: &roleName,
 }
 
-var create = &cli.Command{
+var roleDescriptionFlag = &cli.StringFlag{
+	Name:        "description",
+	Usage:       "The description to set in created role.",
+	Destination: &roleDescription,
+}
+
+// createRoles is a subcommand of roles. It creates role with roleName, roleDescription
+// retried from roleNameFlag, roleDescriptionFlag.
+var createRoles = &cli.Command{
 	Name:        "create",
 	Usage:       "Make a post request to api using token to create a role.",
 	Description: "Create role.",
@@ -76,41 +97,6 @@ var create = &cli.Command{
 		}
 		fmt.Println(role)
 		return nil
-	},
-}
-
-var roleName string
-var roleDescription string
-
-var roleNameFlag = &cli.StringFlag{
-	Name:        "name",
-	Usage:       "The name to set in created role.",
-	Destination: &roleName,
-}
-var roleDescriptionFlag = &cli.StringFlag{
-	Name:        "description",
-	Usage:       "The description to set in created role.",
-	Destination: &roleDescription,
-}
-
-var update = &cli.Command{
-	Name:        "update",
-	Usage:       "Make a put request to api using token to update a role by id.",
-	Description: "Update role by id.",
-	Action: func(context *cli.Context) error {
-		if context.String("name") != "" || context.String("description") != "" {
-			server := config.RemoteConfig.Address + ":" + config.RemoteConfig.Port
-			token := config.SecretsConfig.Get("access_token").(string)
-
-			role, err := http.UpdateRoleById(token, roleIdUpdate, roleNameUpdate, roleDescriptionUpdate, server)
-			if err != nil {
-				return fmt.Errorf("error occured while trying to reach server, err: %v", err)
-			}
-			fmt.Println(role)
-			return nil
-
-		}
-		return fmt.Errorf("%v or %v must be set", roleNameUpdateFlag.Name, roleDescriptionUpdateFlag.Name)
 	},
 }
 
@@ -137,7 +123,39 @@ var roleNameUpdateFlag = &cli.StringFlag{
 	Destination: &roleNameUpdate,
 }
 
-var delete = &cli.Command{
+// updateRoles is a subcommand of roles. It updates role having roleIdUpdate from roleIdUpdateFlag, with roleNameUpdate, roleDescriptionUpdate
+// from roleNameUpdateFlag, roleDescriptionUpdateFlag.
+var updateRoles = &cli.Command{
+	Name:        "update",
+	Usage:       "Make a put request to api using token to update a role by id.",
+	Description: "Update role by id.",
+	Action: func(context *cli.Context) error {
+		if context.String("name") != "" || context.String("description") != "" {
+			server := config.RemoteConfig.Address + ":" + config.RemoteConfig.Port
+			token := config.SecretsConfig.Get("access_token").(string)
+
+			role, err := http.UpdateRoleById(token, roleIdUpdate, roleNameUpdate, roleDescriptionUpdate, server)
+			if err != nil {
+				return fmt.Errorf("error occured while trying to reach server, err: %v", err)
+			}
+			fmt.Println(role)
+			return nil
+
+		}
+		return fmt.Errorf("%v or %v must be set", roleNameUpdateFlag.Name, roleDescriptionUpdateFlag.Name)
+	},
+}
+
+var roleIdDelete string
+var roleIdDeleteFlag = &cli.StringFlag{
+	Name:        "role_id",
+	Usage:       "The id of role to delete.",
+	Destination: &roleIdDelete,
+	Required:    true,
+}
+
+// deleteRoles is a subcommand of roles. It deletes user with roleIdDelete from roleIdDeleteFlag.
+var deleteRoles = &cli.Command{
 	Name:        "delete",
 	Usage:       "Make a delete request to api using token to delete a role by id.",
 	Description: "Delete role by id.",
@@ -159,23 +177,15 @@ var delete = &cli.Command{
 	},
 }
 
-var roleIdDelete string
-var roleIdDeleteFlag = &cli.StringFlag{
-	Name:        "role_id",
-	Usage:       "The id of role to delete.",
-	Destination: &roleIdDelete,
-	Required:    true,
-}
-
 func init() {
 	// Append flags to subcommands
-	get.Flags = append(get.Flags, roleIdFlag)
-	create.Flags = append(create.Flags, roleNameFlag, roleDescriptionFlag)
-	update.Flags = append(update.Flags, roleIdUpdateFlag, roleNameUpdateFlag, roleDescriptionUpdateFlag)
-	delete.Flags = append(delete.Flags, roleIdDeleteFlag)
+	getRoles.Flags = append(getRoles.Flags, roleIdFlag)
+	createRoles.Flags = append(createRoles.Flags, roleNameFlag, roleDescriptionFlag)
+	updateRoles.Flags = append(updateRoles.Flags, roleIdUpdateFlag, roleNameUpdateFlag, roleDescriptionUpdateFlag)
+	deleteRoles.Flags = append(deleteRoles.Flags, roleIdDeleteFlag)
 
 	// Append Subcommands to command
-	roles.Subcommands = append(roles.Subcommands, list, get, create, update, delete)
+	roles.Subcommands = append(roles.Subcommands, listRoles, getRoles, createRoles, updateRoles, deleteRoles)
 
 	// Append command to App command line interface (CLI)
 	rootCmd.Commands = append(rootCmd.Commands, roles)
