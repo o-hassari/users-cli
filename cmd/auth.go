@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"encoding/json"
 	"fmt"
 	"github.com/urfave/cli/v2"
 	"users-cli/pkg/config"
@@ -35,8 +36,16 @@ var login = &cli.Command{
 		if err != nil {
 			return fmt.Errorf("error occured while trying to reach server, err=%v", err)
 		}
+
 		config.UpdateConfig(tokens)
-		fmt.Printf("successfully logged in and tokens were successfully added to the configuration file: %v", config.SecretsConfig.ConfigFileUsed())
+		fmt.Printf("successfully logged in and tokens were successfully added to the configuration file: %v\n", config.SecretsConfig.ConfigFileUsed())
+
+		resp, err := json.MarshalIndent(tokens, "", "  ")
+		if err != nil {
+			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
+		}
+
+		fmt.Printf("tokens :\n%v", string(resp))
 		return nil
 	},
 }
@@ -62,12 +71,21 @@ var refresh = &cli.Command{
 		if err != nil {
 			return fmt.Errorf("error occured while trying to reach server, err=%v", err)
 		}
+
 		tokens := http.TokensResponse{
 			AccessToken:  token,
 			RefreshToken: "",
 		}
 		config.UpdateConfig(tokens)
-		fmt.Println(tokens)
+		fmt.Printf("access token successfully refreshed and added to the configuration file: %v\n", config.SecretsConfig.ConfigFileUsed())
+
+		resp, err := json.MarshalIndent(tokens, "", "  ")
+		if err != nil {
+			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
+		}
+
+		fmt.Printf("token :\n%v", string(resp))
+		//fmt.Println(tokens)
 		return nil
 	},
 }

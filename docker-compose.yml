@@ -1,0 +1,13 @@
+services:
+  users_cli:
+    build: .
+    env_file:
+      - .env
+    environment:
+      - API_SERVER_ADDRESS=$API_SERVER_ADDRESS
+      - API_SERVER_PORT=$API_SERVER_PORT
+
+networks:
+  external:
+    external: true
+

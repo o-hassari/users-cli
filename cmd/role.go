@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"encoding/json"
 	"fmt"
 	"github.com/urfave/cli/v2"
 	"users-cli/pkg/config"
@@ -21,7 +22,7 @@ var roles = &cli.Command{
 var listRoles = &cli.Command{
 	Name:        "list",
 	Usage:       "Make a get request to api using token and returns an array of roles",
-	Description: "Get all Role.",
+	Description: "Get all Roles.",
 	Action: func(context *cli.Context) error {
 		server := config.RemoteConfig.Address + ":" + config.RemoteConfig.Port
 		token := config.SecretsConfig.Get("access_token").(string)
@@ -30,7 +31,14 @@ var listRoles = &cli.Command{
 		if err != nil {
 			return fmt.Errorf("error occured while trying to reach server, err: %v", err)
 		}
-		fmt.Println(roles)
+
+		resp, err := json.MarshalIndent(roles, "", "  ")
+		if err != nil {
+			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
+		}
+
+		fmt.Printf("Roles :\n%v", string(resp))
+		//fmt.Println(roles)
 		return nil
 	},
 }
@@ -59,7 +67,14 @@ var getRoles = &cli.Command{
 		if err != nil {
 			return fmt.Errorf("error occured while trying to reach server, err: %v", err)
 		}
-		fmt.Println(role)
+
+		resp, err := json.MarshalIndent(role, "", "  ")
+		if err != nil {
+			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
+		}
+
+		fmt.Printf("Role :\n%v", string(resp))
+		//fmt.Println(role)
 		return nil
 	},
 }
@@ -80,7 +95,7 @@ var roleDescriptionFlag = &cli.StringFlag{
 }
 
 // createRoles is a subcommand of roles. It creates role with roleName, roleDescription
-// retried from roleNameFlag, roleDescriptionFlag.
+// recovered from roleNameFlag, roleDescriptionFlag.
 var createRoles = &cli.Command{
 	Name:        "create",
 	Usage:       "Make a post request to api using token to create a role.",
@@ -89,13 +104,22 @@ var createRoles = &cli.Command{
 		if context.String("name") == "" || context.String("description") == "" {
 			return fmt.Errorf("%v and %v must be set", roleNameFlag.Name, roleDescriptionFlag.Name)
 		}
+
 		server := config.RemoteConfig.Address + ":" + config.RemoteConfig.Port
 		token := config.SecretsConfig.Get("access_token").(string)
+
 		role, err := http.CreateRole(roleName, roleDescription, token, server)
 		if err != nil {
 			return fmt.Errorf("error occured while trying to reach server, err: %v", err)
 		}
-		fmt.Println(role)
+
+		resp, err := json.MarshalIndent(role, "", "  ")
+		if err != nil {
+			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
+		}
+
+		fmt.Printf("Role :\n%v", string(resp))
+		//fmt.Println(role)
 		return nil
 	},
 }
@@ -138,7 +162,14 @@ var updateRoles = &cli.Command{
 			if err != nil {
 				return fmt.Errorf("error occured while trying to reach server, err: %v", err)
 			}
-			fmt.Println(role)
+
+			resp, err := json.MarshalIndent(role, "", "  ")
+			if err != nil {
+				return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
+			}
+
+			fmt.Printf("Role :\n%v", string(resp))
+			//fmt.Println(role)
 			return nil
 
 		}
@@ -171,7 +202,7 @@ var deleteRoles = &cli.Command{
 			return fmt.Errorf("error occured while trying to reach server, err: %v", err)
 		}
 
-		fmt.Printf("role with %v was successfully deleted", roleIdDelete)
+		fmt.Printf("role with id=%v was successfully deleted", roleIdDelete)
 
 		return nil
 	},

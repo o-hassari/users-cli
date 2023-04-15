@@ -36,7 +36,12 @@ or
 ```bash
 make image
 ```
-### To run server on container
+### To run cli from container
+
 ```bash
 docker run -dit --rm --name users-cli gitlab.com/sdv-project-golang/users-cli:latest login --email root@example.com -password root
 ```
+
+
+### Docker compose
+docker compose run
