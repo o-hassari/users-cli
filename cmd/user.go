@@ -79,6 +79,7 @@ var userPasswordFlag = &cli.StringFlag{
 	Destination: &userPassword,
 }
 
+/*
 var userRolesFlag = &cli.StringSliceFlag{
 	Name: "roles",
 	Usage: "set a list of roles id to add for this user. By default defaultSliceFlagSeparator i ','." +
@@ -86,7 +87,7 @@ var userRolesFlag = &cli.StringSliceFlag{
 		"-roles 1,2,3,4" +
 		"-roles 1 -roles 2 -roles 3",
 	Destination: &userRoles,
-}
+}*/
 
 // createUsers is a subcommand of users. It creates user with userName, userEmail, userPassword, userRoles
 // from userNameFlag, userEmailFlag, userPasswordFlag, userRoles.
@@ -94,11 +95,13 @@ var createUsers = &cli.Command{
 	Name:        "create",
 	Usage:       "Make a post request to api using token to create a user.",
 	Description: "Create user.",
-	Action: func(context *cli.Context) error {
+	Action:      CreateUser, /*func(context *cli.Context) error {
 		fmt.Println("Creating")
-		fmt.Println(context.StringSlice("roles"), len(context.StringSlice("roles")))
+		//fmt.Println(context.StringSlice("roles"), len(context.StringSlice("roles")))
+		fmt.Println(context.UintSlice("group_id"))
+		fmt.Println(context.UintSlice("role_id"))
 		return nil
-	},
+	},*/
 }
 
 var userIdUpdate string
@@ -166,11 +169,84 @@ var deleteUsers = &cli.Command{
 	},
 }
 
+type Groups struct {
+	ID            uint
+	Name          string
+	ParentGroupID uint
+}
+
+var groupsIDs *cli.UintSlice
+var groupsName *cli.StringSlice
+var parentGroupsId *cli.UintSlice
+
+var groupsIDsFlag = &cli.UintSliceFlag{
+	Name:        "group_id",
+	Aliases:     []string{"group_ids"},
+	Usage:       "The id of group(s) to set for new created user.",
+	Destination: groupsIDs,
+	Required:    true,
+}
+
+var groupsNameFlag = &cli.StringSliceFlag{
+	Name: "name",
+	Usage: "The name to set in created group." +
+		"Not supported for the moment.",
+	Destination: groupsName,
+}
+
+var parentGroupsIdFlag = &cli.UintSliceFlag{
+	Name: "parent_group_id",
+	Usage: "The parent group id to set in created group." +
+		"Not supported for the moment.",
+	Destination: parentGroupsId,
+}
+
+var groupsUserCreate = &cli.Command{
+	Name:        "groups",
+	Usage:       "Create a group or groups when create user.",
+	Description: "Create groups.",
+	/*Action: func(context *cli.Context) error {
+		//fmt.Println(context.StringSlice("name"), context.UintSlice("parent_group_id"))
+		fmt.Println(context.UintSlice("group_id"))
+		return nil
+	},*/
+}
+
+var rolesIDs *cli.UintSlice
+var rolesIDsFlag = &cli.UintSliceFlag{
+	Name:        "role_id",
+	Aliases:     []string{"role_ids"},
+	Usage:       "The id of role(s) to set for new created user.",
+	Destination: rolesIDs,
+	Required:    true,
+}
+
+var rolesUserCreate = &cli.Command{
+	Name:        "roles",
+	Usage:       "Create a role or roles when create user.",
+	Description: "Create roles.",
+	/*Action: func(context *cli.Context) error {
+		//fmt.Println(context.StringSlice("name"), context.UintSlice("parent_group_id"))
+		//fmt.Println(context.UintSlice("role_id"))
+		return nil
+	},*/
+}
+
+func CreateUser(context *cli.Context) error {
+	fmt.Println(context.UintSlice("group_id"))
+	fmt.Println(context.UintSlice("role_id"))
+	return nil
+}
+
 func init() {
+
 	// Append flags to subcommands
-	createUsers.Flags = append(createUsers.Flags, userNameFlag, userEmailFlag, userPasswordFlag, userRolesFlag)
+	createUsers.Flags = append(createUsers.Flags, userNameFlag, userEmailFlag, userPasswordFlag) //, userRolesFlag)
+	groupsUserCreate.Flags = append(groupsUserCreate.Flags, groupsIDsFlag, groupsNameFlag, parentGroupsIdFlag)
+	rolesUserCreate.Flags = append(rolesUserCreate.Flags, rolesIDsFlag)
 
 	// Append Subcommands to command
+	createUsers.Subcommands = append(createUsers.Subcommands, groupsUserCreate, rolesUserCreate)
 	users.Subcommands = append(users.Subcommands, createUsers)
 
 	// Append command to App command line interface (CLI)

@@ -11,6 +11,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("%v", err)
 	}
+
 	config.SecretsConfig = config.NewSecretsConfig(".")
 
 	cmd.Run()

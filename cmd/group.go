@@ -50,7 +50,7 @@ var groupIdFlag = &cli.StringFlag{
 	Required:    true,
 }
 
-// getRoles is a subcommand of groups. It lists group with groupId from groupIdFlag.
+// getGroups is a subcommand of groups. It lists group with groupId from groupIdFlag.
 var getGroups = &cli.Command{
 	Name:        "get",
 	Usage:       "Make a get request to api using token to get a group by id.",

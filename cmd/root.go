@@ -7,8 +7,9 @@ import (
 )
 
 var rootCmd = &cli.App{
-	Name:  "users-api",
-	Usage: "Simple CLI making actions using http to an api server.",
+	Name:                 "users-api",
+	Usage:                "Simple CLI making actions using http to an api server.",
+	EnableBashCompletion: true,
 }
 
 func Run() {
