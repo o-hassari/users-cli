@@ -45,3 +45,10 @@ docker run -dit --rm --name users-cli gitlab.com/sdv-project-golang/users-cli:la
 
 ### Docker compose
 docker compose run
+
+docker network create --attachable bridge_api
+
+```bash
+docker run -it --network="bridge_api" --name users-cli gitlab.com/sdv-project-golang/users-cli:latest login --email root@example.com -password root
+
+```
