@@ -41,15 +41,13 @@ func GetGroups(token, server string) ([]Group, error) {
 		return groups, err
 	}
 	defer resp.Body.Close()
-	fmt.Println(string(body))
+
 	if resp.StatusCode != http.StatusOK {
-		// have prob when token expire
-		// TODO: Find why is the only one where having this prob
 		var msg map[string]interface{}
 		if err := json.Unmarshal(body, &msg); err != nil {
-			return groups, fmt.Errorf("code=%d, message=%s", msg["code"], msg["message"])
+			return groups, err
 		}
-
+		return groups, fmt.Errorf("code=%d, message=%s", msg["code"], msg["message"])
 	}
 
 	if err := json.Unmarshal(body, &groups); err != nil {

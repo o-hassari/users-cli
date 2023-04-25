@@ -26,7 +26,7 @@ var listUsers = &cli.Command{
 		server := config.RemoteConfig.Address + ":" + config.RemoteConfig.Port
 		token := config.SecretsConfig.Get("access_token").(string)
 
-		users, err := http.GetRoles(token, server)
+		users, err := http.GetUsers(token, server)
 		if err != nil {
 			return fmt.Errorf("error occured while trying to reach server, err: %v", err)
 		}
@@ -95,7 +95,7 @@ var createUsers = &cli.Command{
 	Name:        "create",
 	Usage:       "Make a post request to api using token to create a user.",
 	Description: "Create user.",
-	Action:      CreateUser, /*func(context *cli.Context) error {
+	/*Action:      CreateUser, func(context *cli.Context) error {
 		fmt.Println("Creating")
 		//fmt.Println(context.StringSlice("roles"), len(context.StringSlice("roles")))
 		fmt.Println(context.UintSlice("group_id"))
@@ -242,12 +242,12 @@ func init() {
 
 	// Append flags to subcommands
 	createUsers.Flags = append(createUsers.Flags, userNameFlag, userEmailFlag, userPasswordFlag) //, userRolesFlag)
-	groupsUserCreate.Flags = append(groupsUserCreate.Flags, groupsIDsFlag, groupsNameFlag, parentGroupsIdFlag)
-	rolesUserCreate.Flags = append(rolesUserCreate.Flags, rolesIDsFlag)
+	//groupsUserCreate.Flags = append(groupsUserCreate.Flags, groupsIDsFlag, groupsNameFlag, parentGroupsIdFlag)
+	//rolesUserCreate.Flags = append(rolesUserCreate.Flags, rolesIDsFlag)
 
 	// Append Subcommands to command
-	createUsers.Subcommands = append(createUsers.Subcommands, groupsUserCreate, rolesUserCreate)
-	users.Subcommands = append(users.Subcommands, createUsers)
+	//createUsers.Subcommands = append(createUsers.Subcommands, groupsUserCreate, rolesUserCreate)
+	users.Subcommands = append(users.Subcommands, listUsers, createUsers)
 
 	// Append command to App command line interface (CLI)
 	rootCmd.Commands = append(rootCmd.Commands, users)
