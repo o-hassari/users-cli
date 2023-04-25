@@ -58,3 +58,80 @@ func GetUsers(token, server string) ([]User, error) {
 
 	return users, nil
 }
+
+func GetUserById(token, id, server string) (User, error) {
+	var user User
+	var bearer = "Bearer " + token
+
+	url := "http://" + server + usersResource + fmt.Sprintf("/%v", id)
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return user, err
+	}
+
+	req.Header.Add("Authorization", bearer)
+	req.Header.Add("Content-Type", "application/json;charset=utf-8")
+
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		return user, err
+	}
+
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return user, err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		var msg map[string]interface{}
+		if err := json.Unmarshal(body, &msg); err != nil {
+			return user, err
+		}
+		return user, fmt.Errorf("code=%v, message=%v", msg["code"], msg["message"])
+	}
+
+	if err := json.Unmarshal(body, &user); err != nil {
+		return user, err
+	}
+
+	return user, nil
+}
+
+func DeleteUserById(token, id, server string) error {
+	var bearer = "Bearer " + token
+
+	url := "http://" + server + usersResource + fmt.Sprintf("/%v", id)
+
+	req, err := http.NewRequest(http.MethodDelete, url, nil)
+	if err != nil {
+		return err
+	}
+
+	req.Header.Add("Authorization", bearer)
+	req.Header.Add("Content-Type", "application/json;charset=utf-8")
+
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		var msg map[string]interface{}
+		if err := json.Unmarshal(body, &msg); err != nil {
+			return err
+		}
+		return fmt.Errorf("code=%v, message=%v", msg["code"], msg["message"])
+	}
+
+	return nil
+}
