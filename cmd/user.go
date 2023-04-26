@@ -77,49 +77,74 @@ var getUsers = &cli.Command{
 var userName string
 var userEmail string
 var userPassword string
-var userRoles cli.StringSlice
+var userRoles cli.UintSlice
+var userGroups cli.UintSlice
 
 var userNameFlag = &cli.StringFlag{
 	Name:        "name",
 	Usage:       "The name to set for created user.",
 	Destination: &userName,
+	Required:    true,
 }
 var userEmailFlag = &cli.StringFlag{
 	Name:        "email",
 	Usage:       "The email to set for created user.",
 	Destination: &userEmail,
+	Required:    true,
 }
 var userPasswordFlag = &cli.StringFlag{
 	Name:        "password",
 	Usage:       "The password to set for created user.",
 	Destination: &userPassword,
+	Required:    true,
 }
 
-/*
-var userRolesFlag = &cli.StringSliceFlag{
+var userRolesFlag = &cli.UintSliceFlag{
 	Name: "roles",
 	Usage: "set a list of roles id to add for this user. By default defaultSliceFlagSeparator i ','." +
 		"Examples:" +
 		"-roles 1,2,3,4" +
 		"-roles 1 -roles 2 -roles 3",
 	Destination: &userRoles,
-}*/
+}
 
-// createUsers is a subcommand of users. It creates user with userName, userEmail, userPassword, userRoles
-// from userNameFlag, userEmailFlag, userPasswordFlag, userRoles.
+var userGroupsFlag = &cli.UintSliceFlag{
+	Name: "groups",
+	Usage: "set a list of groups id to add for this user. By default defaultSliceFlagSeparator i ','." +
+		"Examples:" +
+		"-groups 1,2,3,4" +
+		"-groups 1 -groups 2 -groups 3",
+	Destination: &userGroups,
+}
+
+// createUsers is a subcommand of users. It creates user with userName, userEmail, userPassword, userRoles, userGroups
+// from userNameFlag, userEmailFlag, userPasswordFlag, userRolesFlag, userGroupsFlag.
 var createUsers = &cli.Command{
 	Name:        "create",
 	Usage:       "Make a post request to api using token to create a user.",
 	Description: "Create user.",
-	/*Action:      CreateUser, func(context *cli.Context) error {
-		fmt.Println("Creating")
+	Action: func(context *cli.Context) error {
+		server := config.RemoteConfig.Address + ":" + config.RemoteConfig.Port
+		token := config.SecretsConfig.Get("access_token").(string)
 		//fmt.Println(context.StringSlice("roles"), len(context.StringSlice("roles")))
-		fmt.Println(context.UintSlice("group_id"))
-		fmt.Println(context.UintSlice("role_id"))
+		//fmt.Println(context.UintSlice("group_id"))
+		//fmt.Println(context.UintSlice("role_id"))
+		user, err := http.CreateUser(token, server, userName, userEmail, userPassword, context.UintSlice("roles"), context.UintSlice("groups"))
+		if err != nil {
+			return fmt.Errorf("error occured while trying to reach server, err: %v", err)
+		}
+
+		resp, err := json.MarshalIndent(user, "", "  ")
+		if err != nil {
+			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
+		}
+
+		fmt.Printf("%v", string(resp))
 		return nil
-	},*/
+	},
 }
 
+// TODO: Next step prepare update user in api server and add cli logic
 var userIdUpdate string
 var userNameUpdate string
 var userEmailUpdate string
@@ -262,7 +287,7 @@ func init() {
 
 	// Append flags to subcommands
 	getUsers.Flags = append(getUsers.Flags, userIdFlag)
-	createUsers.Flags = append(createUsers.Flags, userNameFlag, userEmailFlag, userPasswordFlag)
+	createUsers.Flags = append(createUsers.Flags, userNameFlag, userEmailFlag, userPasswordFlag, userRolesFlag, userGroupsFlag)
 	deleteUsers.Flags = append(deleteUsers.Flags, userIdDeleteFlag)
 	//groupsUserCreate.Flags = append(groupsUserCreate.Flags, groupsIDsFlag, groupsNameFlag, parentGroupsIdFlag)
 	//rolesUserCreate.Flags = append(rolesUserCreate.Flags, rolesIDsFlag)
