@@ -126,9 +126,7 @@ var createUsers = &cli.Command{
 	Action: func(context *cli.Context) error {
 		server := config.RemoteConfig.Address + ":" + config.RemoteConfig.Port
 		token := config.SecretsConfig.Get("access_token").(string)
-		//fmt.Println(context.StringSlice("roles"), len(context.StringSlice("roles")))
-		//fmt.Println(context.UintSlice("group_id"))
-		//fmt.Println(context.UintSlice("role_id"))
+
 		user, err := http.CreateUser(token, server, userName, userEmail, userPassword, context.UintSlice("roles"), context.UintSlice("groups"))
 		if err != nil {
 			return fmt.Errorf("error occured while trying to reach server, err: %v", err)
@@ -144,11 +142,12 @@ var createUsers = &cli.Command{
 	},
 }
 
-// TODO: Next step prepare update user in api server and add cli logic
 var userIdUpdate string
 var userNameUpdate string
 var userEmailUpdate string
 var userPasswordUpdate string
+var userRolesUpdate cli.UintSlice
+var userGroupsUpdate cli.UintSlice
 
 var userIdUpdateFlag = &cli.StringFlag{
 	Name:        "user_id",
@@ -175,13 +174,54 @@ var userNameUpdateFlag = &cli.StringFlag{
 	Destination: &userNameUpdate,
 }
 
+var userRolesUpdateFlag = &cli.UintSliceFlag{
+	Name:        "roles",
+	Usage:       "The list of roles ids to set for user.",
+	Destination: &userRolesUpdate,
+}
+
+var userGroupsUpdateFlag = &cli.UintSliceFlag{
+	Name:        "groups",
+	Usage:       "The list of groups ids to set for user.",
+	Destination: &userGroupsUpdate,
+}
+
 // updateUsers is a subcommand of users. It updates user having userIdUpdate from userIdUpdateFlag, with userNameUpdate, userEmailUpdate, userPasswordUpdate
-// from userNameUpdateFlag, userEmailUpdateFlag, userPasswordUpdateFlag.
+// userRolesUpdate, userGroupsUpdate
+// from userNameUpdateFlag, userEmailUpdateFlag, userPasswordUpdateFlag, userRolesUpdateFlag and userGroupsUpdateFlag.
 var updateUsers = &cli.Command{
 	Name:        "update",
 	Usage:       "Make a put request to api using token to update a user by id.",
 	Description: "Update user by id.",
 	Action: func(context *cli.Context) error {
+		userToUpdate := make(map[string]interface{}, 0)
+		ctxFlags := context.FlagNames()
+		// To loop on flags context and set names on map key and value of flag on interface
+		// so on side http will be connected with changes happened on cli flag
+		// and request will not break only if server body changes for PUT
+		for _, value := range ctxFlags {
+			if sliceValue, ok := context.Value(value).(cli.UintSlice); ok {
+				userToUpdate[value] = sliceValue.Value()
+			} else {
+				userToUpdate[value] = context.Value(value)
+			}
+		}
+
+		server := config.RemoteConfig.Address + ":" + config.RemoteConfig.Port
+		token := config.SecretsConfig.Get("access_token").(string)
+
+		user, err := http.UpdateUser(token, server, userToUpdate)
+		if err != nil {
+			return fmt.Errorf("error occured while trying to reach server, err: %v", err)
+		}
+
+		resp, err := json.MarshalIndent(user, "", "  ")
+		if err != nil {
+			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
+		}
+
+		fmt.Printf("%v", string(resp))
+
 		return nil
 	},
 }
@@ -214,87 +254,16 @@ var deleteUsers = &cli.Command{
 	},
 }
 
-type Groups struct {
-	ID            uint
-	Name          string
-	ParentGroupID uint
-}
-
-var groupsIDs *cli.UintSlice
-var groupsName *cli.StringSlice
-var parentGroupsId *cli.UintSlice
-
-var groupsIDsFlag = &cli.UintSliceFlag{
-	Name:        "group_id",
-	Aliases:     []string{"group_ids"},
-	Usage:       "The id of group(s) to set for new created user.",
-	Destination: groupsIDs,
-	Required:    true,
-}
-
-var groupsNameFlag = &cli.StringSliceFlag{
-	Name: "name",
-	Usage: "The name to set in created group." +
-		"Not supported for the moment.",
-	Destination: groupsName,
-}
-
-var parentGroupsIdFlag = &cli.UintSliceFlag{
-	Name: "parent_group_id",
-	Usage: "The parent group id to set in created group." +
-		"Not supported for the moment.",
-	Destination: parentGroupsId,
-}
-
-var groupsUserCreate = &cli.Command{
-	Name:        "groups",
-	Usage:       "Create a group or groups when create user.",
-	Description: "Create groups.",
-	/*Action: func(context *cli.Context) error {
-		//fmt.Println(context.StringSlice("name"), context.UintSlice("parent_group_id"))
-		fmt.Println(context.UintSlice("group_id"))
-		return nil
-	},*/
-}
-
-var rolesIDs *cli.UintSlice
-var rolesIDsFlag = &cli.UintSliceFlag{
-	Name:        "role_id",
-	Aliases:     []string{"role_ids"},
-	Usage:       "The id of role(s) to set for new created user.",
-	Destination: rolesIDs,
-	Required:    true,
-}
-
-var rolesUserCreate = &cli.Command{
-	Name:        "roles",
-	Usage:       "Create a role or roles when create user.",
-	Description: "Create roles.",
-	/*Action: func(context *cli.Context) error {
-		//fmt.Println(context.StringSlice("name"), context.UintSlice("parent_group_id"))
-		//fmt.Println(context.UintSlice("role_id"))
-		return nil
-	},*/
-}
-
-func CreateUser(context *cli.Context) error {
-	fmt.Println(context.UintSlice("group_id"))
-	fmt.Println(context.UintSlice("role_id"))
-	return nil
-}
-
 func init() {
 
 	// Append flags to subcommands
 	getUsers.Flags = append(getUsers.Flags, userIdFlag)
 	createUsers.Flags = append(createUsers.Flags, userNameFlag, userEmailFlag, userPasswordFlag, userRolesFlag, userGroupsFlag)
+	updateUsers.Flags = append(updateUsers.Flags, userIdUpdateFlag, userNameUpdateFlag, userEmailUpdateFlag, userPasswordUpdateFlag, userRolesUpdateFlag, userGroupsUpdateFlag)
 	deleteUsers.Flags = append(deleteUsers.Flags, userIdDeleteFlag)
-	//groupsUserCreate.Flags = append(groupsUserCreate.Flags, groupsIDsFlag, groupsNameFlag, parentGroupsIdFlag)
-	//rolesUserCreate.Flags = append(rolesUserCreate.Flags, rolesIDsFlag)
 
 	// Append Subcommands to command
-	//createUsers.Subcommands = append(createUsers.Subcommands, groupsUserCreate, rolesUserCreate)
-	users.Subcommands = append(users.Subcommands, listUsers, getUsers, createUsers, deleteUsers)
+	users.Subcommands = append(users.Subcommands, listUsers, getUsers, createUsers, updateUsers, deleteUsers)
 
 	// Append command to App command line interface (CLI)
 	rootCmd.Commands = append(rootCmd.Commands, users)

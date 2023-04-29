@@ -36,7 +36,7 @@ var listGroups = &cli.Command{
 			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
 		}
 
-		fmt.Printf("Groups :\n%v", string(resp))
+		fmt.Printf("%v", string(resp))
 		return nil
 	},
 }
@@ -72,8 +72,8 @@ var getGroups = &cli.Command{
 			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
 		}
 
-		fmt.Printf("Group :\n%v", string(resp))
-		//fmt.Println(role)
+		fmt.Printf("%v", string(resp))
+
 		return nil
 	},
 }
@@ -113,8 +113,7 @@ var createGroups = &cli.Command{
 			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
 		}
 
-		fmt.Printf("Group :\n%v", string(resp))
-		//fmt.Println(role)
+		fmt.Printf("%v", string(resp))
 		return nil
 	},
 }
@@ -156,8 +155,7 @@ var updateGroups = &cli.Command{
 				return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
 			}
 
-			fmt.Printf("Group :\n%v", string(resp))
-			//fmt.Println(role)
+			fmt.Printf("%v", string(resp))
 			return nil
 
 		}

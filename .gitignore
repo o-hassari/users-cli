@@ -41,3 +41,6 @@ vendor
 
 # secrets file
 secrets.json
+
+# build bin
+*.exe
