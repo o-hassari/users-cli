@@ -313,7 +313,7 @@ This project define a ``docker-compose.yml`` file. It's use ``.env.prod`` env fi
 ```bash
 docker compose up -d
 ```
-Ot to rebuild the container :
+Or to rebuild the container :
 ````bash
 docker-compose up --detach --build
 ````
