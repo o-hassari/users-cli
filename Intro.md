@@ -245,30 +245,76 @@ docker run -it --rm --network="bridge_api" -e API_SERVER_ADDRESS=users_api -v "/
 ```
 
 ### Using Docker compose
-This part is coupled with users-cli project. To make compose stack communicate with users-cli from users-cli project,
-you must create a network as shown :
+This part is coupled with users-rest-api project. To make compose stack communicate with users-rest-api from users-cli project,
+you must create a network as shown if not already done in users-rest-api project :
 ```bash
 docker network create --attachable bridge_api
 ```
 
-This project define a ``docker-compose.yml`` file. It's use ``.env.prod`` env file to make containers created by compose communicate by their names, and set ``OD_ENV=prod``.
+This project define a ``docker-compose.yml`` file. It's use ``.env.prod`` env file to make containers created by compose communicate by their names.
 ```bash
 docker compose up -d
 ```
+Ot to rebuild the container :
+````bash
+docker-compose up --detach --build
+````
+
 You can override env variables in docker compose file :
 ````yaml
     env_file:
       - .env.prod
     environment:
-      - OD_ENV=prod
-      - SERVER_PORT=${SERVER_PORT}
+       - API_SERVER_ADDRESS=$API_SERVER_ADDRESS
+       - API_SERVER_PORT=$API_SERVER_PORT
+   volumes:
+         - "D:/Study/SUP_DE_VINCI/Golang/projet/users-cli/secrets.json:/secrets.json"
 ````
 
+**Better Follow this syntax after compose up to override env vars with wanted volume or server address :**
+````bash
+docker compose run --rm -e API_SERVER_ADDRESS=users_api -v D:/Study/SUP_DE_VINCI/Golang/projet/users-cli/secrets.json:/secrets.json users_cli login --email root@example.com -password root
+````
+Output:
+````text
+successfully logged in and tokens were successfully added to the configuration file: /secrets.json
+tokens :
+{
+"access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2ODI4NzMzNDksInJvbGUiOiJhZG1pbjp0ZXN0OiIsInN1YiI6MX0.uBWDoTnK2rDEkjbxtyU3WywDqVJz0L8j7-ilAlIleKc",
+"refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2ODI4OTQ5NDksInN1YiI6MX0.nLEWjDyQwcIf3IWJlLe28fOj1uftBxM0SN0i5Zcy4bA"
+}
+````
 
+We can also do something like listing users as below :
+````bash
+docker compose run --rm -e API_SERVER_ADDRESS=users_api -v D:/Study/SUP_DE_VINCI/Golang/projet/users-cli/secrets.json:/secrets.json users_cli users list
+````
 
-
-### Docker compose
-docker compose run
-
-docker network create --attachable bridge_api
-
+Output :
+````json
+[
+  {
+    "id": "1",
+    "name": "root",
+    "email": "root@example.com",
+    "roles": [
+      {
+        "id": "1",
+        "name": "admin",
+        "description": "Admin role"
+      },
+      {
+        "id": "2",
+        "name": "test",
+        "description": "test role"
+      },
+      {
+        "id": "50",
+        "name": "",
+        "description": ""
+      }
+    ],
+    "groups": []
+  }
+]
+````

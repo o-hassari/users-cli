@@ -1,13 +1,17 @@
 services:
   users_cli:
     build: .
+    networks:
+      - bridge_api
     env_file:
-      - .env
+      - .env.prod
     environment:
       - API_SERVER_ADDRESS=$API_SERVER_ADDRESS
       - API_SERVER_PORT=$API_SERVER_PORT
+    volumes:
+      - "D:/Study/SUP_DE_VINCI/Golang/projet/users-cli/secrets.json:/secrets.json"
 
 networks:
-  external:
+  bridge_api:
     external: true
 
