@@ -15,6 +15,64 @@
 
 ## 1. Architecture :
 ### Introduction
+This project define a cli app. It acts like a http client for the [users-rest-api](https://gitlab.com/sdv-project-golang/users-rest-api) project.
+The package used for the development of the cli is ``cli``. The users-cli project use others packages as ``godotenv`` to manage envirenment variables, 
+and ``viper`` for secrets management and storage on json format. The cli app defines a ``--help`` options as a manual and doc for usage of commands.
+
+Commands and their flags are defined as bellow :
+
+* `login`: connect the user, the server responds with an access token (expire after 1h from time of creation) and a refresh token (expire after 7h from time of creation) stored locally in ``secrets.json``. (*tokens are not encrypted*)
+   * `--email`: user email address. (*required*)
+   * `--password`: user password. (*required*)
+* `refresh`: refresh the access token using the refresh token.
+   * `--refresh_token`: refresh token string. (*required*)
+* `logout`: delete a token. (*at least one token must be past to the command*)
+   * `--access_token`: access token string to delete.
+   * `--refresh_token`: refresh token string to delete.
+* `users`: manage users resource.
+   * `list`: list all users.
+   * `get`: get a user.
+      * `--user_id`: the id of user to get. (*required*)
+   * `create`: create a new user.
+      * `--name`: name to set for new user. 
+      * `--email`: email to set for new user. (*email must be unique*)
+      * `--password`: password to set for new user.
+      * `--roles`: a list of roles ids to set for new user, roles can be empty. Usage : --roles 1,2 or --roles 1 -roles 2.
+      * `--groups`: a list of groups ids to set for new user, groups can be empty. Usage : --groups 1,2 or --groups 1 -roles 2.
+   * `update`: update a user.
+      * `--user_id`: the id of user to update. (*required*)
+      * `--name`: new name to set for the user.
+      * `--email`: new email to set for the user.
+      * `--password`: new password to set for the user.
+      * `--roles`: a list of roles ids to set for user when updating, roles can be empty. Usage : --roles 1,2 or --roles 1 -roles 2.
+      * `--groups`: a list of groups ids to set for user when updating, groups can be empty. Usage : --groups 1,2 or --groups 1 -groups 2.
+   * `delete`: delete a user.
+      * `--user_id`: the id of user to delete. (*required*)
+* `roles`: manage roles resource.
+   * `list`: list all roles.
+   * `get`: get a role.
+      * `--role_id`: the id of role to get. (*required*)
+   * `create`: create a new role.
+      * `--name`: name to set for new role. (*name must be unique*)
+      * `--description`: description to set for new group.
+   * `update`: update a role.
+      * `--role_id`: the id of role to update. (*required*)
+      * `--name`: new name to set for the role.
+      * `--description`: new description to set for the role.
+   * `delete`: delete a role.
+      * `--role_id`: the id of role to delete. (*required*)
+* `groups`: manage groups resource.
+   * `list`: list all groups.
+   * `get`: get a group.
+      * `--group_id`: the id of group to get. (*required*)
+   * `create`: create a new group.
+      * `--name`: name to set for new group. (*name must be unique*)
+      * `--parent_group_id`: parent_group_id to set for new group. It can be nil.
+   * `update`: update a group.
+      * `--group_id`: the id of group to update. (*required*)
+      * `--name`: new name to set for the group.
+   * `delete`: delete a group. It will clear relation between children and group we are deleting before delete the group specified.
+      * `--role_id`: the id of group to delete. (*required*)
 
 
 ### Project structure
