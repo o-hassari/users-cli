@@ -1,54 +1,14 @@
-# users-cli
+# Users cli
 
-cmd -> where defining commands of cli
+## Table of content
 
-pkg -> dir where business logic is found
+- [Documentation](Intro.md)
 
-## Get the dependencies
-```bash
-go get 
-go mod vendor
-```
+## Maintainers
 
-### Default data:
-For Now database contains a default user for login purposes: (password=root)
-````json
-    {
-        "id": "13",
-        "name": "root",
-        "email": "root@example.com",
-        "roles": [
-            {
-                "id": "6",
-                "name": "admin",
-                "description": "Admin role"
-            }
-        ]
-    }
-````
+- [ossama HASSARI](https://gitlab.com/ossamahassari98)
+- [karim NAIM](https://gitlab.com/knaim926)
 
-## Docker
-### To build image
-```bash
-docker build -t gitlab.com/sdv-project-golang/users-cli .
-```
-or 
-```bash
-make image
-```
-### To run cli from container
+## License
 
-```bash
-docker run -dit --rm --name users-cli gitlab.com/sdv-project-golang/users-cli:latest login --email root@example.com -password root
-```
-
-
-### Docker compose
-docker compose run
-
-docker network create --attachable bridge_api
-
-```bash
-docker run -it --network="bridge_api" --name users-cli gitlab.com/sdv-project-golang/users-cli:latest login --email root@example.com -password root
-
-```
+[MIT License](https://gitlab.com/sdv-project-golang/users-cli/-/blob/main/LICENSE)
