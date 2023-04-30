@@ -37,7 +37,7 @@ var listRoles = &cli.Command{
 			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
 		}
 
-		fmt.Printf("Roles :\n%v", string(resp))
+		fmt.Printf("%v", string(resp))
 		//fmt.Println(roles)
 		return nil
 	},
@@ -73,7 +73,7 @@ var getRoles = &cli.Command{
 			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
 		}
 
-		fmt.Printf("Role :\n%v", string(resp))
+		fmt.Printf("%v", string(resp))
 		//fmt.Println(role)
 		return nil
 	},
@@ -118,7 +118,7 @@ var createRoles = &cli.Command{
 			return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
 		}
 
-		fmt.Printf("Role :\n%v", string(resp))
+		fmt.Printf("%v", string(resp))
 		//fmt.Println(role)
 		return nil
 	},
@@ -168,7 +168,7 @@ var updateRoles = &cli.Command{
 				return fmt.Errorf("error occured while trying to marshal response, err: %v", err)
 			}
 
-			fmt.Printf("Role :\n%v", string(resp))
+			fmt.Printf("%v", string(resp))
 			//fmt.Println(role)
 			return nil
 

@@ -43,7 +43,7 @@ func AuthUser(email, password, server string) (TokensResponse, error) {
 		if err := json.Unmarshal(body, &msg); err != nil {
 			return tokens, err
 		}
-		return tokens, fmt.Errorf("%v", msg["err"])
+		return tokens, fmt.Errorf("code=%v, err=%v", msg["code"], msg["message"])
 	}
 	if err := json.Unmarshal(body, &tokens); err != nil {
 		return tokens, err
@@ -79,6 +79,7 @@ func RefreshUserToken(refreshToken, server string) (string, error) {
 		if err := json.Unmarshal(body, &msg); err != nil {
 			return tokens, err
 		}
+
 		return tokens, fmt.Errorf("code=%v, err=%v", msg["code"], msg["message"])
 	}
 

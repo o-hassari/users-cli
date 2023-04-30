@@ -11,6 +11,7 @@ COPY go.mod .
 COPY go.sum .
 
 RUN go mod download -x
+#RUN mkdir ./secrets
 
 COPY . .
 
@@ -22,6 +23,8 @@ FROM scratch
 COPY --from=builder /usr/share/zoneinfo /usr/share/zoneinfo
 COPY --from=builder /go/src/users-cli/.env .
 COPY --from=builder /go/src/users-cli/users-cli .
+COPY --from=builder /go/src/users-cli/secrets.json .
+#COPY --from=builder /go/src/users-cli/secrets .
 
 ENTRYPOINT ["/users-cli"]
 EXPOSE 3000
