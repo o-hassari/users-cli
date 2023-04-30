@@ -331,7 +331,7 @@ You can override env variables in docker compose file :
 
 **Better Follow this syntax after compose up to override env vars with wanted volume or server address :**
 ````bash
-docker compose run --rm -e API_SERVER_ADDRESS=users_api -v D:/Study/SUP_DE_VINCI/Golang/projet/users-cli/secrets.json:/secrets.json users_cli login --email root@example.com -password root
+docker compose run --rm -e API_SERVER_ADDRESS=users_api -v /path/local_machine/were_is/secrets.json:/secrets.json users_cli login --email root@example.com -password root
 ````
 **NB : for -v option, if volume to mount is in a Windows machine must use Windows terminal cmd, other-ways the docker daemon on WSL will not find directory.** 
 
