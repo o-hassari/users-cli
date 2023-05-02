@@ -72,7 +72,7 @@ Commands and their flags are defined as bellow :
       * `--group_id`: the id of group to update. (*required*)
       * `--name`: new name to set for the group.
    * `delete`: delete a group. It will clear relation between children and group we are deleting before delete the group specified.
-      * `--role_id`: the id of group to delete. (*required*)
+      * `--group_id`: the id of group to delete. (*required*)
 
 
 ### Project structure
