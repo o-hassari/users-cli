@@ -15,7 +15,7 @@
 
 ## 1. Architecture :
 ### Introduction
-This project define a cli app. It acts like a http client for the [users-rest-api](https://gitlab.com/sdv-project-golang/users-rest-api) project.
+This project define a cli app. It acts like a http client for the [users-rest-api](https://gitlab.com/ossamahassari98/users-rest-api) project.
 The package used for the development of the cli is ``cli``. The users-cli project use others packages as ``godotenv`` to manage envirenment variables, 
 and ``viper`` for secrets management and storage on json format. The cli app defines a ``--help`` options as a manual and doc for usage of commands.
 
