@@ -276,7 +276,7 @@ make image
 ```
 **Must set up correctly the env file before building or use ``-e`` while using ``docker run``**
 
-To run the cli on a container, you must be sure that server api, and postgres are already running as described in [Using Docker containers](https://gitlab.com/sdv-project-golang/users-rest-api/-/blob/main/Intro.md#using-docker-containers) section doc
+To run the cli on a container, you must be sure that server api, and postgres are already running as described in [Using Docker containers](https://gitlab.com/ossamahassari98/users-rest-api/-/blob/main/Intro.md#using-docker-containers) section doc
 of users-rest-api project, and the network to make containers communicate by their names is already defined as bellow : **(Must set up users-rest-api project containers before trying cli)**
 ```bash
 docker network create --attachable bridge_api_containers
